@@ -23,8 +23,7 @@ def run_episode(agent, bandit, num_steps):
     return history
 
 
-
-if __name__ == "__main__":
+def main():
     env_rng = np.random.default_rng(SEED)
     agent_rng = np.random.default_rng(SEED + 1000)
     random_agent = RandomAgent(K, rng=agent_rng)
@@ -37,3 +36,6 @@ if __name__ == "__main__":
     plt.xlabel("step")
     plt.ylabel("cumulative regret")
     plt.show()
+
+if __name__ == "__main__":
+    main()
