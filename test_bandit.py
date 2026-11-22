@@ -1,11 +1,14 @@
 import numpy as np
 from bandit import GaussianBandit, make_random_task
+from agents import RandomAgent
 
+rng = np.random.default_rng(1)
 
-rng = np.random.default_rng(42)
-for _ in range(1):
-    task = make_random_task(5, rng)
-    print(task.sigma)  # 1.016...
-    print(task.means)  # its 5 true means
-    print(task.pull(2))  # pull arm 2, get a reward
-    print(task.best_mean())  # the best arm's mean
+agent = RandomAgent(5, rng=rng)
+
+choices = []
+
+for _ in range(1000):
+    choices.append(agent.select_action())
+
+print(np.bincount(choices))
