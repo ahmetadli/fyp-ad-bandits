@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from agents import RandomAgent, OracleTS
+from agents import RandomAgent, GaussianTS
 from bandit import GaussianBandit
 
 SEED = 42
@@ -27,7 +27,7 @@ def main():
     env_rng = np.random.default_rng(SEED)
     agent_rng = np.random.default_rng(SEED + 1000)
     random_agent = RandomAgent(K, rng=agent_rng)
-    oracleTS_agent = OracleTS(K, SIGMA, rng=agent_rng)
+    oracleTS_agent = GaussianTS(K, SIGMA, rng=agent_rng)
     gaussian_bandit = GaussianBandit(K, SIGMA, rng=env_rng)
 
     history = run_episode(oracleTS_agent, gaussian_bandit, STEPS)
