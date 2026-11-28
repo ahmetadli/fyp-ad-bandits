@@ -62,10 +62,10 @@ class NIGTS:
 
     def select_action(self):
         """
-        λ = λ₀ + n
-        μ = (λ₀ μ₀ + sum) / λ
-        α = α₀ + n/2
-        β = β₀ + ½ × (sum_sq + λ₀ μ₀² − λ μ²)
+        λ = λ₀ + n                                      (how much evidence it has about the mean, counted in pulls. Starts with a small value and goes up by 1 each pull)
+        μ = (λ₀ μ₀ + sum) / λ                           (Best guess of the mean, "center".)
+        α = α₀ + n/2                                    (How much evidence it has about the noise, it goes up by 1/2 every pull)
+        β = β₀ + ½ × (sum_sq + λ₀ μ₀² − λ μ²)           (Running total of how much the rewards have disagreed with each other. calm rewards add very little, jumpy rewards add a lot.)
         """
         lam = self.lambda0 + self.pull_count
         mu = (self.lambda0 * self.mu0 + self.reward_sum) / lam
@@ -73,6 +73,26 @@ class NIGTS:
         beta = self.beta0 + (self.reward_sq_sum + self.lambda0 * self.mu0**2 - lam*mu**2) / 2
 
         precision_sample = self.rng.gamma(alpha, 1/beta)
+        variance = 1 / precision_sample
+        std = np.sqrt(variance / lam)
+        mean_samples = self.rng.normal(mu, std)
+        return np.argmax(mean_samples)
+
+
+class SharedNIGTS(NIGTS):
+    def select_action(self):
+        """
+        λ = λ₀ + n                                              (how much evidence it has about the mean, counted in pulls. Starts with a small value and goes up by 1 each pull)
+        μ = (λ₀ μ₀ + sum) / λ                                   (Best guess of the mean, "center".)
+        α = α₀ + (total pulls across all arms)/2                (one shared noise belief for the whole task)
+        β = β₀ + Σ over arms of ½ × (sum_sq + λ₀ μ₀² − λ μ²)    (each arm's disagreement around its own mean, added up)            """
+        lam = self.lambda0 + self.pull_count
+        mu = (self.lambda0 * self.mu0 + self.reward_sum) / lam
+        alpha = self.alpha0 + np.sum(self.pull_count) / 2
+        arm_disagreement = (self.reward_sq_sum + self.lambda0 * self.mu0 ** 2 - lam * mu ** 2) / 2
+        beta = self.beta0 + np.sum(arm_disagreement)
+
+        precision_sample = self.rng.gamma(alpha, 1 / beta)
         variance = 1 / precision_sample
         std = np.sqrt(variance / lam)
         mean_samples = self.rng.normal(mu, std)
