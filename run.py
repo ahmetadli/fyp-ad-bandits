@@ -19,7 +19,6 @@ def run_episode(agent, bandit, num_steps):
         regret = bandit.best_mean() - bandit.means[action]
         running_regret_total += regret
         history.append(running_regret_total)
-
     return history
 
 

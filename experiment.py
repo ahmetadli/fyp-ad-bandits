@@ -26,6 +26,9 @@ def make_agent(name, k, rng, env_sigma):
         return NIGTS(k, rng)
     elif name == "shared_nig":
         return SharedNIGTS(k, rng)
+    elif name.startswith("fixed_"):
+        noise = float(name.split("fixed_")[1])
+        return GaussianTS(k, noise, rng=rng)
     else:
         raise ValueError(f"Unknown agent: {name}")
 
@@ -46,17 +49,16 @@ def run_experiment(config):
 
 
 def save_results(config, results):
-    os.makedirs("results", exist_ok=True)
+    os.makedirs(f"results/{config.name}", exist_ok=True)
+    np.savez(f"results/{config.name}/regrets.npz", regrets=results)
 
-    np.savez(f"results/{config.name}.npz", regrets=results)
-
-    with open(f'results/{config.name}.json', 'w') as f:
+    with open(f'results/{config.name}/config.json', 'w') as f:
         json.dump(asdict(config), f, indent=2)
 
 def load_results(name):
-    data = np.load(f"results/{name}.npz")
+    data = np.load(f"results/{name}/regrets.npz")
     results = data["regrets"]
-    with open(f'results/{name}.json', 'r') as f:
+    with open(f'results/{name}/config.json', 'r') as f:
         config = ExperimentConfig(**json.load(f))
     return config, results
 
@@ -82,8 +84,29 @@ def summarize(config, results):
 
 
 
+def paired_comparison(config, results, agent1, agent2):
+    agent1_idx = config.agents.index(agent1)
+    agent2_idx = config.agents.index(agent2)
+    difference = results[agent1_idx, :, :, -1] - results[agent2_idx, :, :, -1]
+    mean = difference.mean(axis=1)
+    std = difference.std(axis=1)
+    margin = 1.96 * std / np.sqrt(config.num_seeds)
 
+    print(f"Paired Comparison of: {agent1} − {agent2}")
+    print(f"{'sigma':<10}{'difference':<20}verdict")
+    for i, env_sigma in enumerate(config.env_sigmas):
+        lower = mean[i] - margin[i]
+        upper = mean[i] + margin[i]
 
+        if lower > 0:
+            verdict = f"{agent2} is better"
+        elif upper < 0:
+            verdict = f"{agent1} is better"
+        else:
+            verdict = "no clear difference"
 
-
-
+        line = f"{env_sigma:<10}"
+        cell = f"{mean[i]:.2f} ± {margin[i]:.2f}"
+        line += cell.ljust(20)
+        line += verdict
+        print(line)
