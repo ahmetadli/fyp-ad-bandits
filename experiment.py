@@ -39,8 +39,8 @@ def run_experiment(config):
         for s, env_sigma in enumerate(config.env_sigmas):
             print(f"Running experiment for {agent_name} with sigma {env_sigma}")
             for seed in range(config.num_seeds):
-                env_rng = np.random.default_rng(seed)
-                agent_rng = np.random.default_rng(seed + 1000)
+                env_rng = np.random.default_rng([seed, 0])
+                agent_rng = np.random.default_rng([seed, 1])
                 bandit = GaussianBandit(config.k, env_sigma, env_rng)
                 agent = make_agent(agent_name, config.k, agent_rng, env_sigma)
                 history = run_episode(agent, bandit, config.steps)
