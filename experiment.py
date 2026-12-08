@@ -1,6 +1,7 @@
 import json
 from dataclasses import dataclass, asdict
 from agents import RandomAgent, GaussianTS, NIGTS, SharedNIGTS
+from ad import ADAgent
 from bandit import GaussianBandit
 from run import run_episode
 import numpy as np
@@ -15,9 +16,10 @@ class ExperimentConfig:
     k: int = 5
     steps: int = 200
     num_seeds: int = 50
+    seed_start: int = 0
 
 
-def make_agent(name, k, rng, env_sigma):
+def make_agent(name, k, rng, env_sigma, models=None):
     if name == "random":
         return RandomAgent(k, rng)
     elif name == "oracle":
@@ -28,21 +30,24 @@ def make_agent(name, k, rng, env_sigma):
         return SharedNIGTS(k, rng)
     elif name.startswith("fixed_"):
         noise = float(name.split("fixed_")[1])
-        return GaussianTS(k, noise, rng=rng)
+        return GaussianTS(k, noise, rng=rng, )
+    elif name.startswith("ad"):
+        return ADAgent(k, rng, models[name])
     else:
         raise ValueError(f"Unknown agent: {name}")
 
 
-def run_experiment(config):
+def run_experiment(config, models=None):
     results = np.zeros((len(config.agents), len(config.env_sigmas), config.num_seeds, config.steps))
     for a, agent_name in enumerate(config.agents):
         for s, env_sigma in enumerate(config.env_sigmas):
             print(f"Running experiment for {agent_name} with sigma {env_sigma}")
             for seed in range(config.num_seeds):
-                env_rng = np.random.default_rng([seed, 0])
-                agent_rng = np.random.default_rng([seed, 1])
+                task_seed = config.seed_start + seed
+                env_rng = np.random.default_rng([task_seed, 0])
+                agent_rng = np.random.default_rng([task_seed, 1])
                 bandit = GaussianBandit(config.k, env_sigma, env_rng)
-                agent = make_agent(agent_name, config.k, agent_rng, env_sigma)
+                agent = make_agent(agent_name, config.k, agent_rng, env_sigma, models)
                 history = run_episode(agent, bandit, config.steps)
                 results[a, s, seed] = history
     return results
@@ -89,7 +94,7 @@ def paired_comparison(config, results, agent1, agent2):
     agent2_idx = config.agents.index(agent2)
     difference = results[agent1_idx, :, :, -1] - results[agent2_idx, :, :, -1]
     mean = difference.mean(axis=1)
-    std = difference.std(axis=1)
+    std = difference.std(axis=1, ddof=1)
     margin = 1.96 * std / np.sqrt(config.num_seeds)
 
     print(f"Paired Comparison of: {agent1} − {agent2}")
