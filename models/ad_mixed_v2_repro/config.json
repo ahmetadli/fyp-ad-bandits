@@ -1,0 +1,14 @@
+{
+  "name": "ad_mixed_v2_repro",
+  "train_data": "train_oracle_10k",
+  "test_data": "test_oracle_1k",
+  "d_model": 64,
+  "n_heads": 4,
+  "n_layers": 2,
+  "max_len": 200,
+  "lr": 0.0003,
+  "weight_decay": 0.01,
+  "batch_size": 64,
+  "epochs": 50,
+  "seed": 0
+}
