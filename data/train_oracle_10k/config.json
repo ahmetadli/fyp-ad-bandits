@@ -1,0 +1,9 @@
+{
+  "name": "train_oracle_10k",
+  "num_tasks": 10000,
+  "seed_start": 1,
+  "k": 5,
+  "steps": 200,
+  "sigma_min": 0.1,
+  "sigma_max": 2.0
+}

@@ -1,0 +1,15 @@
+{
+  "name": "h1_fixed05",
+  "agents": [
+    "oracle",
+    "ad_fixed05",
+    "ad_mixed_v2"
+  ],
+  "env_sigmas": [
+    0.5
+  ],
+  "k": 5,
+  "steps": 200,
+  "num_seeds": 300,
+  "seed_start": 2000000
+}

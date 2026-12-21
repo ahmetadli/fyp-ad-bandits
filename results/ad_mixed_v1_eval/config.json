@@ -1,0 +1,18 @@
+{
+  "name": "ad_mixed_v1_eval",
+  "agents": [
+    "random",
+    "oracle",
+    "shared_nig",
+    "ad_mixed_v1"
+  ],
+  "env_sigmas": [
+    0.1,
+    0.5,
+    2.0
+  ],
+  "k": 5,
+  "steps": 200,
+  "num_seeds": 50,
+  "seed_start": 2000000
+}

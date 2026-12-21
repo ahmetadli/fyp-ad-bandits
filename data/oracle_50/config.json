@@ -1,0 +1,9 @@
+{
+  "name": "oracle_50",
+  "num_tasks": 50,
+  "seed_start": 1,
+  "k": 5,
+  "steps": 200,
+  "sigma_min": 0.1,
+  "sigma_max": 2.0
+}

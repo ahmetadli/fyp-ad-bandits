@@ -1,0 +1,18 @@
+{
+  "name": "sigma_grid",
+  "agents": [
+    "fixed_0.1",
+    "fixed_0.5",
+    "fixed_2.0",
+    "oracle"
+  ],
+  "env_sigmas": [
+    0.1,
+    0.5,
+    2.0
+  ],
+  "k": 5,
+  "steps": 200,
+  "num_seeds": 500,
+  "seed_start": 0
+}
